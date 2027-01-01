@@ -7,15 +7,15 @@ Standard rules applied to every module (not repeated per row): API under /v1/<ke
 |---|---|---|---|---|---|---|---|---|
 | CORE-01 | Authentication | sign users in | packages/auth, security/password.ts | PARTIALLY IMPLEMENTED | - | Identity, Session | auth | 2 |
 | CORE-02 | Authorization and RBAC | control actions | packages/auth, migrations | PARTIALLY IMPLEMENTED | CORE-01 | Role, Permission, RolePermission | rbac | 2 |
-| CORE-03 | Tenants and users | customer isolation | packages/tenancy, db | PARTIALLY IMPLEMENTED | CORE-01 | Tenant, TenantIdentity | tenant | 2 |
+| CORE-03 | Tenants and users | customer isolation | packages/core context | PARTIALLY IMPLEMENTED | CORE-01 | Tenant, TenantIdentity | tenant | 2 |
 | CORE-04 | Organizations, companies, branches | structure | schema only | DISCOVERY | CORE-03 | Organization, BusinessUnit | org | 3 |
-| CORE-05 | Audit log | traceability | schema, contract | PARTIALLY IMPLEMENTED | CORE-03 | AuditEvent | audit | 1 |
+| CORE-05 | Audit log | traceability | packages/core stores, 0017 | TESTING | CORE-03 | AuditEvent | audit | 1 |
 | CORE-06 | Notifications | inform users | none | NOT STARTED | CORE-03 | new | notify | 3 |
 | CORE-07 | Workflow and approvals | business processes | packages/workflow, automation | PARTIALLY IMPLEMENTED | CORE-02 | Workflow*, Automation* | workflow | 3 |
 | CORE-08 | Documents | files | none | NOT STARTED | CORE-02 | new | document | 3 |
-| CORE-09 | Module registry and entitlements | enable modules | Entitlement table, billing | DISCOVERY | CORE-03 | Entitlement, new | module | 1 |
-| CORE-10 | Configuration | settings | none | NOT STARTED | CORE-04 | new | config | 3 |
-| CORE-11 | Integrations | external systems | OutboxEvent, QueueJob | DISCOVERY | CORE-05 | OutboxEvent, QueueJob | integration | 3 |
+| CORE-09 | Module registry and entitlements | enable modules | packages/core registry | PARTIALLY IMPLEMENTED | CORE-03 | Entitlement, new | module | 1 |
+| CORE-10 | Configuration | settings | packages/core config, 0017 | TESTING | CORE-04 | new | config | 3 |
+| CORE-11 | Integrations | external systems | packages/core events, relay | PARTIALLY IMPLEMENTED | CORE-05 | OutboxEvent, QueueJob | integration | 3 |
 | CORE-12 | Master data | shared records | schema only | NOT STARTED | CORE-04 | Product, ProductCategory, Currency, UnitOfMeasure, Customer, Vendor | masterdata | 3 |
 | BIZ-01 | Accounting | books | packages/domains or schema only | NOT STARTED | CORE-12 | Account, FiscalPeriod, JournalEntry, JournalLine, TaxCode | accounting | 4 |
 | BIZ-02 | Finance | cash, AR, AP, budgets | none | NOT STARTED | BIZ-01 | new | finance | 4 |

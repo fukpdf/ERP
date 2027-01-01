@@ -15,3 +15,6 @@ AI and integrations are sections of the master architecture. Development workflo
 
 ## Older documents (kept, not moved)
 `docs/phase-0` to `docs/phase-8` are historical per-phase contracts and evidence; their "Phase N" numbering is the old numbering. `docs/phase0/07-erp-development-audit.md` is superseded by `repository-audit/`. Root `ERP-ROADMAP.md` is superseded by `roadmap/MASTER-ROADMAP.md`. Root security, compliance and `docs-STAGE*` files describe historical Sisoft-era controls; do not treat them as evidence about current code.
+
+## Phase 1
+[Core](architecture/ERP-CORE-ARCHITECTURE.md), [Registry](architecture/MODULE-REGISTRY.md), [Runtime](cloudflare/RUNTIME-FOUNDATION.md), [Database changes](database/CORE-DATABASE-CHANGES.md), [Components](design-system/COMPONENT-LIBRARY.md), [Guidelines](development/CORE-DEVELOPMENT-GUIDELINES.md), [Acceptance](checklists/PHASE-1-ACCEPTANCE-CHECKLIST.md)

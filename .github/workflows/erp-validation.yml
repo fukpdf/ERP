@@ -25,13 +25,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      # pnpm-lock.yaml is not yet present in the repository; do not fabricate frozen-lockfile evidence.
-      - run: pnpm install --no-frozen-lockfile --ignore-scripts=false
+      - run: pnpm install --frozen-lockfile
       - run: pnpm prisma generate
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm prisma validate
       - run: pnpm security:scan
+      - name: Bundle the Worker (dry run, nothing is deployed)
+        run: pnpm --filter @erp/worker bundle
+      - name: Build web and run browser and accessibility tests
+        run: |
+          pnpm build:web
+          pnpm exec playwright install --with-deps chromium
+          pnpm test:ui
 
       - name: Start disposable PostgreSQL and Redis
         run: docker compose -f infra/phase-7/docker-compose.yml up -d --wait
@@ -96,6 +102,12 @@ jobs:
           DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54329/erp
           APP_DATABASE_URL: postgresql://erp_app:phase7-ci-app@127.0.0.1:54329/erp
         run: pnpm phase8:runtime
+
+      - name: Verify ERP core stores on real PostgreSQL
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54329/erp
+          APP_DATABASE_URL: postgresql://erp_app:phase7-ci-app@127.0.0.1:54329/erp
+        run: pnpm test:db
 
       - name: Stop disposable runtime
         if: always()
