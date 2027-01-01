@@ -20,12 +20,12 @@ Status: Phase 0, 2027-01-01, branch `phase-0/reconciliation`. PROPOSED items are
 | prisma validate | not run | - | PASS | add to CI |
 | 0016 RolePermission RLS | fixed, unmerged | on branch | applied; attack test run in previous session | merge |
 | Load test | not run | tools/phase-7/load-test.mjs | PASS: 256 requests, p95 210 ms (limit 250), local | not a production benchmark |
-| Backup/restore | not run | script needs docker | NOT VERIFIED | run in CI |
-| Chaos test | not run | - | NOT VERIFIED | run in CI |
+| Backup/restore | not run | script needs docker | defect in quoting; fixed and passing in PR #4 | merge #4 |
+| Chaos test | not run | - | PASS in PR #4 CI | - |
 | Identity, Permission | no RLS, app role can write | same | reproduced: erp_app inserts into both | restrict grants |
 | AsyncLocalStorage, UnitOfWork, lifecycle | not mentioned | found only on main (lib/db, packages/core) | absent in base | port deliberately, do not assume |
 | Domain packages | two-line contracts | packages/domains/* | confirmed | implement per roadmap |
-| CI, PRs | CI not run | see pull request | see final report | |
+| CI | not run | erp-development 3485f69 failing; PR #4 (3f198a9) all steps pass | run 53107052277 | merge #4, re-run #3 |
 
 ## Sisoft recovery
 Sources are the owner's uploaded archives, not the Git tree. `SISOFT-MERGE-MANIFEST.txt` and `ERP-REPO-TRACK.md` record that the large tree never reached this repository.
