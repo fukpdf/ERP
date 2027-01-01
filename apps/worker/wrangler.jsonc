@@ -1,0 +1,15 @@
+// Nothing is deployed. Replace Hyperdrive ids per environment and create each config with caching disabled.
+{
+  "name": "erp-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": { "APP_ENV": "local" },
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "00000000000000000000000000000000" }],
+  "observability": { "enabled": true },
+  "env": {
+    "development": { "vars": { "APP_ENV": "development" }, "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "REPLACE_DEVELOPMENT" }] },
+    "staging": { "vars": { "APP_ENV": "staging" }, "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "REPLACE_STAGING" }] },
+    "production": { "vars": { "APP_ENV": "production" }, "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "REPLACE_PRODUCTION" }] }
+  }
+}

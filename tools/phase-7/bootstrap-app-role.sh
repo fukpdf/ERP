@@ -10,5 +10,9 @@ SELECT format('GRANT CONNECT ON DATABASE %I TO erp_app', current_database()) \ge
 GRANT USAGE ON SCHEMA public TO erp_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO erp_app;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO erp_app;
+-- Least privilege: the permission catalogue is read-only to the application and audit rows are append-only.
+REVOKE INSERT, UPDATE, DELETE ON "Permission" FROM erp_app;
+REVOKE UPDATE, DELETE ON "AuditEvent" FROM erp_app;
+REVOKE UPDATE, DELETE ON "ConfigHistory" FROM erp_app;
 SQL
 echo "PHASE7_APP_ROLE=READY"
