@@ -41,3 +41,4 @@ progress{width:100%;accent-color:var(--primary)}
 @media (max-width:720px){.shell{grid-template-columns:1fr}.menu-toggle{display:inline-block}.side{display:none}.side.open{display:block}.page{padding:var(--s4)}.top{flex-wrap:wrap;justify-content:space-between}.top .search{order:3;flex-basis:100%;max-width:none}
 .split,.split.register{display:block;min-height:0}.split.moved .panel{animation-delay:0s}.wave,.split.register .wave{position:relative;inset:auto;left:0;width:100%;min-height:170px;animation:none!important;border-radius:0 0 50% 50%/0 0 22% 22%}.orb.b{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:1ms!important;animation-delay:0s!important;transition-duration:1ms!important}}
+.wave .hero{font-size:26px}.panel a{color:var(--primary)}.panel .btn[type=submit]{width:100%}ul{padding-left:18px;overflow-wrap:anywhere}code{overflow-wrap:anywhere}

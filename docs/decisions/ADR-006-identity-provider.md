@@ -1,5 +1,5 @@
 # ADR-006: Identity provider for Phase 2
-Status: PROPOSED, waiting for owner approval. Date: 2027-01-01. Base: erp-development a07b6e9.
+Status: APPROVED by owner 2027-01-01 (invitation-only, Cloudflare Free plan only; see FREE-PLAN-REQUIREMENT.md, which overrides the Workers Paid notes below). Date: 2027-01-01. Base: erp-development a07b6e9.
 
 ## Context
 The repository has Identity (email only), Session (no token column), TenantIdentity, our own RBAC with RLS, and no credential storage. The API runs on Workers with PostgreSQL. Existing Cloudflare account has no Hyperdrive config or ERP resources.

@@ -4,12 +4,16 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-09-01",
   "compatibility_flags": ["nodejs_compat"],
-  "vars": { "APP_ENV": "local" },
-  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "00000000000000000000000000000000" }],
+  "vars": { "APP_ENV": "local", "APP_URL": "http://localhost:8787" },
+  // Free plan only. AUTH_SECRET is a Worker secret (.dev.vars locally). Never add paid-plan settings.
+  "assets": { "directory": "../web/dist", "run_worker_first": ["/api/*", "/health/*"] },
+  "durable_objects": { "bindings": [{ "name": "API", "class_name": "ApiObject" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ApiObject"] }],
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "00000000000000000000000000000000" }, { "binding": "AUTH_HYPERDRIVE", "id": "11111111111111111111111111111111" }],
   "observability": { "enabled": true },
   "env": {
-    "development": { "vars": { "APP_ENV": "development" }, "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "REPLACE_DEVELOPMENT" }] },
-    "staging": { "vars": { "APP_ENV": "staging" }, "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "REPLACE_STAGING" }] },
-    "production": { "vars": { "APP_ENV": "production" }, "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "REPLACE_PRODUCTION" }] }
+    "development": { "vars": { "APP_ENV": "development", "APP_URL": "https://REPLACE" }, "durable_objects": { "bindings": [{ "name": "API", "class_name": "ApiObject" }] }, "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "REPLACE_DEVELOPMENT" }, { "binding": "AUTH_HYPERDRIVE", "id": "REPLACE_DEVELOPMENT_AUTH" }] },
+    "staging": { "vars": { "APP_ENV": "staging", "APP_URL": "https://REPLACE" }, "durable_objects": { "bindings": [{ "name": "API", "class_name": "ApiObject" }] }, "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "REPLACE_STAGING" }, { "binding": "AUTH_HYPERDRIVE", "id": "REPLACE_STAGING_AUTH" }] },
+    "production": { "vars": { "APP_ENV": "production", "APP_URL": "https://REPLACE" }, "durable_objects": { "bindings": [{ "name": "API", "class_name": "ApiObject" }] }, "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "REPLACE_PRODUCTION" }, { "binding": "AUTH_HYPERDRIVE", "id": "REPLACE_PRODUCTION_AUTH" }] }
   }
 }

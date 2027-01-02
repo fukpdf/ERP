@@ -21,12 +21,11 @@ test('design system in a real browser',async t=>{
     await p.getByLabel('Company name').fill('A');assert.equal(await p.getByLabel('Company name').getAttribute('aria-invalid'),'true');
     assert(await noSideScroll(p));
   });
-  await t.test('liquid button and auth card animate',async()=>{
+  await t.test('sign-in card renders with labelled fields and keyboard focus order',async()=>{
     const p=await open('#/sign-in',{viewport:{width:1280,height:800}});await shot(p,'desktop-sign-in');
-    await p.getByRole('button',{name:'Sign in'}).hover();
-    await p.getByRole('button',{name:'Create an account'}).click();await p.waitForTimeout(400);await shot(p,'desktop-transition');
-    assert.equal(await p.locator('.wave').evaluate(e=>getComputedStyle(e).animationName),'to-right');
-    await p.waitForTimeout(900);await shot(p,'desktop-register');assert(await p.getByRole('heading',{name:'Create account'}).isVisible());
+    await p.getByLabel('Email').focus();await p.keyboard.press('Tab');
+    assert(await p.getByLabel('Password').evaluate(e=>e===document.activeElement));
+    await p.getByRole('link',{name:'Forgot password?'}).click();assert(await p.getByRole('heading',{name:'Reset password'}).isVisible());
   });
   await t.test('phone layout and dark mode',async()=>{
     const p=await open('',{viewport:{width:390,height:844}});assert(!(await p.getByRole('navigation',{name:'Main'}).isVisible()));
@@ -41,9 +40,9 @@ test('design system in a real browser',async t=>{
       assert.deepEqual(found,[],`${colorScheme} ${path}`);
     }
   });
-  await t.test('reduced motion removes the sweep',async()=>{
-    const p=await open('#/sign-in',{reducedMotion:'reduce'});await p.getByRole('button',{name:'Create an account'}).click();
-    assert.equal(await p.locator('.wave').evaluate(e=>getComputedStyle(e).animationDuration),'0.001s');
+  await t.test('reduced motion removes transitions',async()=>{
+    const p=await open('#/sign-in',{reducedMotion:'reduce'});
+    assert.equal(await p.locator('.btn').first().evaluate(e=>getComputedStyle(e).transitionDuration.split(',')[0]),'0.001s');
   });
   assert.deepEqual(errors,[]);
 });

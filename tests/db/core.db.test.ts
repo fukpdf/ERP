@@ -12,7 +12,7 @@ test('core stores on real PostgreSQL',async t=>{
   await q(`INSERT INTO "Role"(id,"tenantId",name) VALUES($1,$2,'admin')`,[R,A]);
   await q(`INSERT INTO "Permission"(id,key) VALUES($1,'config.write') ON CONFLICT(key) DO NOTHING`,[P]);
   await q(`INSERT INTO "RolePermission" SELECT $1,id FROM "Permission" WHERE key='config.write'`,[R]);
-  await q(`INSERT INTO "IdentityRole" VALUES($1,$2,$3)`,[A,U,R]);
+  await q(`INSERT INTO "IdentityRole"("tenantId","identityId","roleId") VALUES($1,$2,$3)`,[A,U,R]);
   await q(`INSERT INTO "Organization"(id,"tenantId",name,code) VALUES($1,$2,'A Co','A'),($3,$4,'B Co','B')`,[O,A,O2,B]);
   const members=membershipStore(app);
   const ctx=await buildContext({identityId:U},{tenantId:A,companyId:O},members,'db-1');
