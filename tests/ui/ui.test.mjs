@@ -25,7 +25,7 @@ test('design system in a real browser',async t=>{
     const p=await open('#/sign-in',{viewport:{width:1280,height:800}});await shot(p,'desktop-sign-in');
     await p.getByLabel('Email').focus();await p.keyboard.press('Tab');
     assert(await p.getByLabel('Password').evaluate(e=>e===document.activeElement));
-    await p.getByRole('link',{name:'Forgot password?'}).click();assert(await p.getByRole('heading',{name:'Reset password'}).isVisible());
+    await p.getByRole('link',{name:'Forgot password?'}).click();await p.getByRole('heading',{name:'Reset password'}).waitFor();
   });
   await t.test('phone layout and dark mode',async()=>{
     const p=await open('',{viewport:{width:390,height:844}});assert(!(await p.getByRole('navigation',{name:'Main'}).isVisible()));
