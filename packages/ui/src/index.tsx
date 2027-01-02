@@ -11,7 +11,7 @@ function Field({label,error,children}:{label:string;error?:string;children:(a:{i
 }
 export const Input=({label,error,...p}:InputHTMLAttributes<HTMLInputElement>&{label:string;error?:string})=><Field label={label} error={error}>{a=><input {...p}{...a}/>}</Field>;
 export const Textarea=({label,error,...p}:TextareaHTMLAttributes<HTMLTextAreaElement>&{label:string;error?:string})=><Field label={label} error={error}>{a=><textarea {...p}{...a}/>}</Field>;
-export const Select=({label,error,options,...p}:SelectHTMLAttributes<HTMLSelectElement>&{label:string;error?:string;options:string[]})=><Field label={label} error={error}>{a=><select {...p}{...a}>{options.map(o=><option key={o}>{o}</option>)}</select>}</Field>;
+export const Select=({label,error,options,...p}:SelectHTMLAttributes<HTMLSelectElement>&{label:string;error?:string;options:(string|{value:string;label:string})[]})=><Field label={label} error={error}>{a=><select {...p}{...a}>{options.map(o=>typeof o==='string'?<option key={o}>{o}</option>:<option key={o.value} value={o.value}>{o.label}</option>)}</select>}</Field>;
 const choice=(type:'checkbox'|'radio',role?:string)=>({label,...p}:InputHTMLAttributes<HTMLInputElement>&{label:string})=><label className="check"><input {...p} type={type} role={role}/>{label}</label>;
 export const Checkbox=choice('checkbox'),Radio=choice('radio'),Toggle=choice('checkbox','switch');
 export const Card=({title,children}:{title?:string;children:ReactNode})=><section className="card">{title&&<h2>{title}</h2>}{children}</section>;
@@ -40,15 +40,15 @@ export function AppShell({entries,current,title,children}:{entries:NavEntry[];cu
     <nav className={`side ${open?'open':''}`} aria-label="Main" id="nav"><h2>ERP</h2>{entries.map(e=><a key={e.path} href={`#${e.path}`} aria-current={e.path===current?'page':undefined} onClick={()=>setOpen(false)}>{e.label}</a>)}</nav>
     <div><header className="top"><IconButton label="Toggle navigation" aria-expanded={open} aria-controls="nav" onClick={()=>setOpen(!open)}><span aria-hidden>☰</span></IconButton>
       <input className="search field" type="search" aria-label="Search (not yet available)" placeholder="Search: not yet available" disabled/>
-      <Dropdown label="Notifications">No notification service yet.</Dropdown><Dropdown label="Profile">Sign-in arrives in Phase 2.</Dropdown></header>
+      <Dropdown label="Notifications">No notification service yet.</Dropdown><Dropdown label="Profile"><a href="#/account">Account security</a></Dropdown></header>
       <main className="page" id="main" tabIndex={-1}><div className="crumbs" aria-label="Breadcrumb">Platform / {title}</div><h1>{title}</h1>{children}</main></div></div>;
 }
-export function SignInVisual({onSubmit}:{onSubmit:()=>void}){
-  const[mode,setMode]=useState<'signin'|'register'>('signin'),[moved,setMoved]=useState(false);
-  const swap=()=>{setMoved(true);setMode(m=>m==='signin'?'register':'signin')},signin=mode==='signin';
-  return<main className="auth"><div className={`split ${mode} ${moved?'moved':''}`}>
-    <div className="wave"><h1>{signin?'Welcome back':'Start here'}</h1><p>{signin?'Your business, in one place.':'Set up your workspace.'}</p><p><Badge>Design preview: no account is created or checked</Badge></p><div className="orb a" aria-hidden/><div className="orb b" aria-hidden/></div>
-    <form className="panel" key={mode} onSubmit={e=>{e.preventDefault();onSubmit()}}><h2>{signin?'Sign in':'Create account'}</h2>
-      {!signin&&<Input label="Name" autoComplete="off"/>}<Input label="Email" type="email" autoComplete="off"/><Input label="Password" type="password" autoComplete="off"/>
-      <div className="row"><Button type="submit">{signin?'Sign in':'Create account'}</Button><Button variant="secondary" onClick={swap}>{signin?'Create an account':'I have an account'}</Button></div></form></div></main>;
+/** Liquid authentication card: the brand wave sweeps across when the view changes. */
+export function AuthCard({title,blurb,children}:{title:string;blurb:string;children:ReactNode}){
+  const[first]=useState(title),[moved,setMoved]=useState(false);
+  useEffect(()=>{if(title!==first)setMoved(true)},[title,first]);
+  const flipped=['Two-factor check','Reset password','Accept invitation'].includes(title);
+  return<main className="auth"><div className={`split ${flipped?'register':'signin'} ${moved?'moved':''}`}>
+    <div className="wave"><h2 className="hero">{flipped?'Almost there':'Welcome'}</h2><p>{blurb}</p><div className="orb a" aria-hidden/><div className="orb b" aria-hidden/></div>
+    <section className="panel" key={title}><h1>{title}</h1>{children}</section></div></main>;
 }

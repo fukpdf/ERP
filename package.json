@@ -20,7 +20,8 @@
     "phase8:validate": "pnpm prisma validate && pnpm typecheck && pnpm test && pnpm phase8:runtime",
     "test:db": "tsx --test tests/db/*.test.ts",
     "build:web": "vite build apps/web",
-    "test:ui": "node --test tests/ui/ui.test.mjs"
+    "test:ui": "node --test tests/ui/ui.test.mjs",
+    "test:e2e": "node tests/e2e/auth.e2e.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.18.6",
@@ -38,6 +39,7 @@
   "dependencies": {
     "@prisma/adapter-pg": "7.10.0",
     "@prisma/client": "7.10.0",
+    "better-auth": "1.7.32",
     "pg": "^8.16.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

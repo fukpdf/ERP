@@ -31,13 +31,13 @@ jobs:
       - run: pnpm test
       - run: pnpm prisma validate
       - run: pnpm security:scan
-      - name: Bundle the Worker (dry run, nothing is deployed)
-        run: pnpm --filter @erp/worker bundle
       - name: Build web and run browser and accessibility tests
         run: |
           pnpm build:web
           pnpm exec playwright install --with-deps chromium
           pnpm test:ui
+      - name: Bundle the Worker (dry run, nothing is deployed)
+        run: pnpm --filter @erp/worker bundle
 
       - name: Start disposable PostgreSQL and Redis
         run: docker compose -f infra/phase-7/docker-compose.yml up -d --wait
@@ -107,7 +107,13 @@ jobs:
         env:
           DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54329/erp
           APP_DATABASE_URL: postgresql://erp_app:phase7-ci-app@127.0.0.1:54329/erp
-        run: pnpm test:db
+          AUTH_DATABASE_URL: postgresql://erp_auth:phase2-ci-auth@127.0.0.1:54329/erp
+          AUTH_ROLE_PASSWORD: phase2-ci-auth
+        run: |
+          bash tools/bootstrap-auth-role.sh
+          pnpm test:db
+          pnpm build:web
+          pnpm test:e2e
 
       - name: Stop disposable runtime
         if: always()

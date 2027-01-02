@@ -11,11 +11,11 @@ export async function inTenant<T>(db:Sql,tenantId:string,work:()=>Promise<T>):Pr
   catch(error){await db.query('ROLLBACK');throw error}
 }
 export const membershipStore=(db:Sql):MembershipStore=>({load:(identityId,tenantId,companyId,branchId)=>inTenant(db,tenantId,async()=>{
-  const ok=await db.query(`SELECT 1 FROM "TenantIdentity" t WHERE t."identityId"=$1 AND t."tenantId"=$2
+  const ok=await db.query(`SELECT 1 FROM "TenantIdentity" t WHERE t."identityId"=$1 AND t."tenantId"=$2 AND t.status='ACTIVE'
     AND ($3::uuid IS NULL OR EXISTS(SELECT 1 FROM "Organization" o WHERE o.id=$3 AND o."tenantId"=$2 AND o.status='ACTIVE'))
     AND ($4::uuid IS NULL OR EXISTS(SELECT 1 FROM "BusinessUnit" b WHERE b.id=$4 AND b."organizationId"=$3 AND b."tenantId"=$2 AND b.status='ACTIVE'))`,[identityId,tenantId,companyId,branchId]);
   if(!ok.rowCount)return null;
-  const rows=await db.query(`SELECT DISTINCT p.key FROM "IdentityRole" ir JOIN "RolePermission" rp ON rp."roleId"=ir."roleId" JOIN "Permission" p ON p.id=rp."permissionId" WHERE ir."identityId"=$1 AND ir."tenantId"=$2`,[identityId,tenantId]);
+  const rows=await db.query(`SELECT DISTINCT p.key FROM "IdentityRole" ir JOIN "RolePermission" rp ON rp."roleId"=ir."roleId" JOIN "Permission" p ON p.id=rp."permissionId" WHERE ir."identityId"=$1 AND ir."tenantId"=$2 AND (ir."companyId" IS NULL OR ir."companyId"=$3) AND (ir."branchId" IS NULL OR ir."branchId"=$4)`,[identityId,tenantId,companyId,branchId]);
   return{permissions:rows.rows.map(r=>r.key)};
 })});
 /** Call inside inTenant so the audit row commits or rolls back with the change it describes. */
