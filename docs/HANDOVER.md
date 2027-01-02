@@ -25,7 +25,7 @@ Not verified: anything on real Cloudflare (CPU limits, Hyperdrive), email delive
 packages/core, packages/identity, packages/ui, apps/worker, apps/web, prisma/migrations (latest 0018), tests, tools/bootstrap-owner.mjs, docs/README.md.
 
 ## Next, in order
-1. Finish the Phase 2 "Not done" list (role editor, company/branch management and switching, invitation management, documentation).
+1. Push and review branch phase-2/completion; check CI before merging.
 2. With approval: free PostgreSQL host, free email tier, disposable Free-plan test deployment with caching disabled on Hyperdrive; measure sign-in CPU.
 3. Phase 3 only after the owner approves.
 

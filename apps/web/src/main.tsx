@@ -21,7 +21,7 @@ function App(){
   if(path==='/forgot')return<Forgot/>;
   if(path==='/reset')return<Reset token={q.get('token')??''}/>;
   if(path==='/invite')return<Invite tenantId={q.get('tenant')??''} token={q.get('token')??''}/>;
-  if(path==='/account'||path==='/people')return<Workspace path={path}/>;
+  if(path==='/account'||path==='/people'||path==='/companies')return<Workspace path={path}/>;
   return<AppShell entries={entries} current="/" title="Design system"><Gallery/></AppShell>;
 }
 createRoot(document.getElementById('root')!).render(<App/>);

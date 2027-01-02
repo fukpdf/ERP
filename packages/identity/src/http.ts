@@ -1,5 +1,6 @@
 import{AppError,toPublicError,createLogger,buildContext,membershipStore,configStore,ConfigSchema,inTenant,runWithContext,requirePermission,isUuid,type Sql,type Logger}from'../../core/src/index.js';
 import{authenticator,acceptInvitation,invite,listMembers,listRoles,setMemberStatus,myOrganizations,securityEvent,type Deps}from'./service.js';
+import{requireTenantWide,roleCatalog,saveRole,deleteRole,changeMemberRole,listInvitations,revokeInvitation,listCompanies,createUnit,updateUnit}from'./admin.js';
 export const policySchema=new ConfigSchema().define({key:'security.mfa_required',type:'boolean',default:false,scopes:['tenant']});
 const LOCK_FAILURES=10,LOCK_MINUTES=15;
 const SECURITY={'cache-control':'no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer','strict-transport-security':'max-age=31536000; includeSubDomains'};
@@ -42,13 +43,24 @@ export async function handleApi(request:Request,d:Deps,logger:Logger=createLogge
     if(member&&isUuid(member[1])&&request.method==='POST'){await setMemberStatus(d.app,context,member[1],body.status);return json(200,{ok:true})}
     if(path==='/api/v1/security-policy'&&request.method==='POST'){
       await runWithContext(context,async()=>{
-        requirePermission('config.write');
+        requirePermission('config.write');requireTenantWide();
         if(body.mfaRequired===true&&!session.user.twoFactorEnabled)throw new AppError('CONFLICT','Enable two-factor on your own account first');
         const current=(await inTenant(d.app,context.tenantId,()=>d.app.query(`SELECT version FROM "ConfigEntry" WHERE scope='tenant' AND key='security.mfa_required'`))).rows[0]?.version??0;
         await configStore(d.app as Sql,policySchema).set('security.mfa_required','tenant',body.mfaRequired,current);
       });
       return json(200,{ok:true});
     }
+    const post=request.method==='POST',at=(pattern:RegExp)=>post?pattern.exec(path):null;let m:RegExpExecArray|null;
+    if(path==='/api/v1/invitations'&&!write)return json(200,{invitations:await listInvitations(d.app,context)});
+    if((m=at(/^\/api\/v1\/invitations\/([^/]+)\/revoke$/))&&isUuid(m[1])){await revokeInvitation(d.app,context,m[1]);return json(200,{ok:true})}
+    if(path==='/api/v1/roles'&&!write)return json(200,await roleCatalog(d.app,context));
+    if(path==='/api/v1/roles'&&post)return json(201,{id:await saveRole(d.app,context,null,body)});
+    if((m=at(/^\/api\/v1\/roles\/([^/]+)$/))&&isUuid(m[1])){await saveRole(d.app,context,m[1],body);return json(200,{ok:true})}
+    if((m=at(/^\/api\/v1\/roles\/([^/]+)\/delete$/))&&isUuid(m[1])){await deleteRole(d.app,context,m[1]);return json(200,{ok:true})}
+    if((m=at(/^\/api\/v1\/members\/([^/]+)\/roles$/))&&isUuid(m[1])){await changeMemberRole(d.app,context,m[1],body);return json(200,{ok:true})}
+    if(path==='/api/v1/companies'&&!write)return json(200,await listCompanies(d.app,context));
+    if(path==='/api/v1/companies'&&post)return json(201,{id:await createUnit(d.app,context,body)});
+    if((m=at(/^\/api\/v1\/(companies|branches)\/([^/]+)$/))&&isUuid(m[2])){await updateUnit(d.app,context,m[1] as 'companies'|'branches',m[2],body);return json(200,{ok:true})}
     throw new AppError('NOT_FOUND','Not found');
   }catch(error){
     const out=toPublicError(error,correlationId);
