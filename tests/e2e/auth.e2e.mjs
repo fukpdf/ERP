@@ -22,6 +22,12 @@ try{
   await button('Sign out').click();await signIn();await heading('Two-factor check');await shot('phase2-two-factor');
   await p.getByLabel('Authenticator code').fill(code());await button('Verify').click();await heading('Active sessions');step('two-factor sign in');await shot('phase2-account');
   await p.goto(`${base}/#/people`);await heading('Members');await p.getByLabel('Email').fill('staff@example.test');await button('Send invitation').click();await p.getByText('Invitation sent.').waitFor();step('invitation sent');await shot('phase2-people');
+  await button('Revoke invitation for staff@example.test').click();await p.getByText('None.').waitFor();step('invitation revoked');
+  await p.getByLabel('Role name').fill('Clerk');await p.getByLabel('users.read').check();await button('Save role').click();await p.getByText('Role saved.').waitFor();step('role created');
+  await p.goto(`${base}/#/companies`);await p.getByLabel('Company name').fill('North');await p.getByLabel('Company code').fill('N1');await button('Add company').click();await heading('North (N1)');
+  await p.getByLabel('Branch name').fill('Depot');await p.getByLabel('Branch code').fill('D1');await button('Add branch').click();await p.getByText('Depot (D1)').waitFor();step('company and branch created');
+  await p.getByLabel('Company',{exact:true}).selectOption({label:'North'});await p.getByLabel('Branch',{exact:true}).selectOption({label:'Depot'});
+  await p.goto(`${base}/#/people`);await heading('Members');assert.equal(await p.getByRole('heading',{name:'Role editor'}).count(),0);step('branch switch hides organization-wide tools');
   await button('Sign out').click();await heading('Sign in');await p.goto(`${base}/#/account`);await heading('Sign in');step('signed-out user is returned to sign in');
   assert.deepEqual(errors,[]);
 }finally{await browser?.close();rmSync(vars);try{process.kill(-w.pid)}catch{}}

@@ -1,6 +1,7 @@
 import{createHash,randomBytes}from'node:crypto';
 import{AppError,inTenant,recordAudit,runWithContext,currentContext,requirePermission,isUuid,type Sql,type Authenticator,type RequestContext}from'../../core/src/index.js';
 import type{Auth,Mailer}from'./auth.js';
+import{requireTenantWide,assertScope,assertAdminRemains}from'./admin.js';
 export interface Deps{auth:Auth;app:Sql;authDb:Sql;mailer:Mailer;baseURL:string}
 const sha=(v:string)=>createHash('sha256').update(v).digest('hex');
 const EMAIL=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -33,6 +34,7 @@ export async function invite(d:Deps,context:RequestContext,input:{email:string;r
     const token=randomBytes(32).toString('base64url');
     await inTenant(d.app,context.tenantId,async()=>{
       await assertWithinOwn(d.app,input.roleId);
+      await assertScope(d.app,companyId,branchId);
       const r=await d.app.query(`INSERT INTO "Invitation"("tenantId",email,"tokenHash","roleId","companyId","branchId","invitedBy","expiresAt") VALUES($1,$2,$3,$4,$5,$6,$7,now()+interval '3 days') RETURNING id`,[context.tenantId,email,sha(token),input.roleId,companyId,branchId,context.userId]);
       await recordAudit(d.app,{action:'user.invited',resourceType:'invitation',resourceId:r.rows[0].id,outcome:'SUCCESS'});
     });
@@ -70,21 +72,23 @@ export async function acceptInvitation(d:Deps,input:{tenantId:string;token:strin
 }
 export async function listMembers(app:Sql,context:RequestContext){
   return runWithContext(context,()=>{requirePermission('users.read');return inTenant(app,context.tenantId,async()=>(await app.query(
-    `SELECT i.id,i.email,m.status,array_remove(array_agg(DISTINCT r.name),NULL) roles FROM "TenantIdentity" m JOIN "Identity" i ON i.id=m."identityId" LEFT JOIN "IdentityRole" ir ON ir."tenantId"=m."tenantId" AND ir."identityId"=m."identityId" LEFT JOIN "Role" r ON r.id=ir."roleId" GROUP BY i.id,i.email,m.status ORDER BY i.email`)).rows)});
+    `SELECT i.id,i.email,m.status,array_remove(array_agg(DISTINCT r.name),NULL) roles,COALESCE(json_agg(json_build_object('roleId',r.id,'name',r.name,'companyId',ir."companyId",'branchId',ir."branchId")) FILTER (WHERE r.id IS NOT NULL),'[]') assignments FROM "TenantIdentity" m JOIN "Identity" i ON i.id=m."identityId" LEFT JOIN "IdentityRole" ir ON ir."tenantId"=m."tenantId" AND ir."identityId"=m."identityId" LEFT JOIN "Role" r ON r.id=ir."roleId" WHERE $1::uuid IS NULL OR (ir."companyId"=$1 AND ($2::uuid IS NULL OR ir."branchId"=$2)) GROUP BY i.id,i.email,m.status ORDER BY i.email`,[context.companyId,context.branchId])).rows)});
 }
 export async function listRoles(app:Sql,context:RequestContext){
   return runWithContext(context,()=>{requirePermission('users.read');return inTenant(app,context.tenantId,async()=>(await app.query('SELECT id,name FROM "Role" ORDER BY name')).rows)});
 }
 export async function setMemberStatus(app:Sql,context:RequestContext,identityId:string,status:'ACTIVE'|'SUSPENDED'){
   return runWithContext(context,()=>{
-    requirePermission('users.manage');
+    requirePermission('users.manage');requireTenantWide();
     if(!isUuid(identityId)||!['ACTIVE','SUSPENDED'].includes(status))throw new AppError('VALIDATION','Invalid request');
     if(identityId===context.userId)throw new AppError('FORBIDDEN','You cannot change your own membership');
     return inTenant(app,context.tenantId,async()=>{
+      await app.query('SELECT pg_advisory_xact_lock(hashtext($1))',[context.tenantId]);
       const roles=await app.query('SELECT "roleId" FROM "IdentityRole" WHERE "identityId"=$1',[identityId]);
       for(const row of roles.rows)await assertWithinOwn(app,row.roleId);
       const r=await app.query('UPDATE "TenantIdentity" SET status=$2 WHERE "identityId"=$1',[identityId,status]);
       if(!r.rowCount)throw new AppError('NOT_FOUND','Member not found');
+      await assertAdminRemains(app);
       await recordAudit(app,{action:'membership.status',resourceType:'identity',resourceId:identityId,outcome:'SUCCESS',metadata:{status}});
     });
   });
